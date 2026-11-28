@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRRP // DARKNET TERMINAL v2.4</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-main: #0a0c0e;
+      --bg-panel: #111519;
+      --bg-card: #161b21;
+      --border: #232b35;
+      --accent: #00e676;
+      --accent-dim: rgba(0, 230, 118, 0.12);
+      --danger: #ff3b5c;
+      --warning: #ffb300;
+      --text-main: #e2e8f0;
+      --text-muted: #7a869a;
+      --font-mono: 'Consolas', 'Courier New', monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* EKRAN LOGOWANIA / ODMOWY */
+    .center-screen {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, #131920 0%, #07090b 100%);
+    }
+    .terminal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      padding: 36px;
+      max-width: 460px;
+      width: 100%;
+      border-radius: 6px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      text-align: center;
+    }
+    .terminal-box.denied { border-top-color: var(--danger); }
+    .mono-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .denied .mono-tag { color: var(--danger); }
+    h1 { font-size: 22px; margin-bottom: 12px; font-weight: 600; }
+    p.sub { color: var(--text-muted); font-size: 14px; line-height: 1.5; margin-bottom: 24px; }
+
+    .btn {
+      background: var(--accent);
+      color: #05140c;
+      border: none;
+      padding: 12px 20px;
+      font-family: var(--font-mono);
+      font-weight: bold;
+      font-size: 13px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-discord { background: #5865F2; color: #fff; width: 100%; font-size: 14px; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* GŁÓWNY INTERFEJS (TELEGRAM + DARKWEB) */
+    #app-view { display: none; height: 100vh; flex-direction: row; }
+
+    .sidebar {
+      width: 280px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .brand {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-tab {
+      flex: 1;
+      padding: 12px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .channel-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+    }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin: 10px 8px 6px;
+      letter-spacing: 1px;
+    }
+    .channel-item {
+      padding: 10px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .channel-item:hover { background: var(--bg-card); color: var(--text-main); }
+    .channel-item.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .channel-item.locked { opacity: 0.4; cursor: not-allowed; }
+
+    .profile-box {
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      background: #0d1014;
+    }
+    .alias-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    input, textarea, select {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      width: 100%;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    /* OBSZAR ROBOCZY */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-main);
+      min-width: 0;
+    }
+    .topbar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .topbar h2 { font-size: 15px; font-family: var(--font-mono); }
+
+    /* CZAT */
+    #chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .messages-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 6px;
+      max-width: 78%;
+      align-self: flex-start;
+    }
+    .msg.mine {
+      align-self: flex-end;
+      border-color: rgba(0, 230, 118, 0.35);
+      background: #102019;
+    }
+    .msg.system {
+      align-self: center;
+      max-width: 90%;
+      border-color: var(--danger);
+      background: rgba(255, 59, 92, 0.08);
+      text-align: center;
+    }
+    .msg-header {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      margin-bottom: 4px;
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+    }
+    .msg.system .msg-header { color: var(--danger); justify-content: center; }
+    .msg-time { color: var(--text-muted); }
+    .msg-body { font-size: 14px; line-height: 1.45; word-break: break-word; }
+    .msg-body img { max-width: 100%; border-radius: 4px; margin-top: 8px; border: 1px solid var(--border); }
+
+    .chat-input-bar {
+      padding: 14px 20px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+    }
+
+    /* ZAKŁADKA ZLECENIA */
+    #contracts-container {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      gap: 20px;
+      flex-direction: column;
+    }
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+    }
+    .card h3 {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--accent);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .queue-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 3px;
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+    .badge.warn { background: rgba(255, 179, 0, 0.15); color: var(--warning); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. EKRAN LOGOWANIA -->
+  <div id="login-screen" class="center-screen">
+    <div class="terminal-box">
+      <span class="mono-tag">// BRRP ENCRYPTED RELAY</span>
+      <h1>Węzeł Sieci Podziemnej</h1>
+      <p class="sub">Dostęp wyłącznie dla zweryfikowanych operatorów i kontrahentów. Wymagana autoryzacja tożsamości przez węzeł Discord.</p>
+      <button class="btn btn-discord" onclick="loginWithDiscord()">AUTORYZUJ PRZEZ DISCORD</button>
+    </div>
+  </div>
+
+  <!-- 2. EKRAN ODMOWY DOSTĘPU -->
+  <div id="denied-screen" class="center-screen" style="display:none;">
+    <div class="terminal-box denied">
+      <span class="mono-tag">// BŁĄD 403 — BRAK CERTYFIKATU IC</span>
+      <h1>Połączenie odrzucone</h1>
+      <p class="sub">Twoje konto nie posiada aktywnej przepustki do sieci. Zdobądź dostęp fabularnie (IC) w Brick Rigs, aby odblokować terminal.</p>
+      <button class="btn btn-outline" onclick="logout()">WYLOGUJ WĘZEŁ</button>
+    </div>
+  </div>
+
+  <!-- 3. GŁÓWNA APLIKACJA -->
+  <div id="app-view">
+    <aside class="sidebar">
+      <div class="brand">
+        <span><i class="status-dot"></i>DARKNET // BRRP</span>
+        <span id="role-badge" class="badge">RUNNER</span>
+      </div>
+
+      <div class="nav-tabs">
+        <button class="nav-tab active" id="tab-chat" onclick="switchTab('chat')">CZAT SIECI</button>
+        <button class="nav-tab" id="tab-contracts" onclick="switchTab('contracts')">ZLECENIA</button>
+      </div>
+
+      <div class="channel-list" id="sidebar-channels">
+        <div class="section-label">Kanały szyfrowane</div>
+        <div class="channel-item active" data-ch="general" onclick="selectChannel('general', '#ogólny-podziemie')">
+          <span># ogólny-podziemie</span>
+        </div>
+        <div class="channel-item" data-ch="black-market" onclick="selectChannel('black-market', '#czarny-rynek')">
+          <span># czarny-rynek</span>
+        </div>
+        <div class="channel-item" id="ch-highrisk" data-ch="high-risk" onclick="selectChannel('high-risk', '#kontrakty-vip')">
+          <span># kontrakty-vip</span>
+          <span id="lock-highrisk">🔒</span>
+        </div>
+      </div>
+
+      <div class="profile-box">
+        <span class="section-label" style="margin:0;">Twoja ksywka w sieci (RP)</span>
+        <div class="alias-row">
+          <input type="text" id="alias-input" placeholder="Wpisz pseudonim..." maxlength="24" />
+          <button class="btn" onclick="saveAlias()">OK</button>
+        </div>
+        <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+          <span id="discord-tag" style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);"></span>
+          <button class="btn btn-outline" style="padding:4px 8px; font-size:11px;" onclick="logout()">Wyjdź</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <h2 id="topbar-title"># ogólny-podziemie</h2>
+        <span style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted);">SZYFROWANIE: AES-256 // BRICK RIGS RP</span>
+      </header>
+
+      <!-- WIDOK CZATU -->
+      <section id="chat-container">
+        <div class="messages-feed" id="messages-feed"></div>
+        <form class="chat-input-bar" onsubmit="sendMessage(event)">
+          <input type="text" id="msg-input" placeholder="Napisz wiadomość (wklej link .png/.jpg aby wysłać zdjęcie)..." autocomplete="off" />
+          <button type="submit" class="btn">WYŚLIJ</button>
+        </form>
+      </section>
+
+      <!-- WIDOK ZLECEŃ (KOLEJKA + COOLDOWN) -->
+      <section id="contracts-container">
+        <div class="card">
+          <h3>// STATUS OPERATORA I KOLEJKA ZLECEŃ</h3>
+          <div id="player-contract-status">Ładowanie statusu...</div>
+        </div>
+
+        <!-- PANEL MISTRZA GRY / OPERATORA -->
+        <div class="card" id="gm-panel" style="display:none; border-color: var(--warning);">
+          <h3 style="color:var(--warning);">// PANEL OPERATORA (MISTRZ GRY)</h3>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+            Przydziel zlecenie graczowi oczekującemu w kolejce lub wyślij globalny komunikat systemowy.
+          </p>
+
+          <div class="grid-2">
+            <input type="text" id="contract-title" placeholder="Tytuł zlecenia (np. Kradzież furgonetki)" />
+            <input type="text" id="contract-payout" placeholder="Wypłata (np. 15 000$ + reputacja)" />
+          </div>
+          <textarea id="contract-desc" rows="2" placeholder="Szczegóły: lokalizacja w Brick Rigs, wymagania, cel..."></textarea>
+
+          <div style="margin-top:14px;">
+            <span class="section-label" style="margin-left:0;">Gracze w kolejce:</span>
+            <div id="gm-queue-list"></div>
+          </div>
+
+          <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;" />
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="sys-alert-input" placeholder="Treść alertu systemowego na aktualny kanał czatu..." />
+            <button class="btn btn-danger" onclick="sendSystemAlert()">WYŚLIJ ALERT</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURACJA — UZUPEŁNIJ SWOJE DANE Z SUPABASE I DISCORDA
+    // =========================================================================
+    const CONFIG = {
+      SUPABASE_URL: 'https://pvrjgoicyxjepbcrzvwv.supabase.co',
+      SUPABASE_ANON_KEY: 'WKLEJ_TUTAJ_SWOJ_KLUCZ_ANON_PUBLIC_Z_SUPABASE',
+      DISCORD_GUILD_ID: 'WKLEJ_ID_SWOJEGO_SERWERA_DISCORD',
+      ROLES: {
+        RUNNER: 'ID_ROLI_DOSTEP_PODSTAWOWY',     // Dostęp do sieci (zdobyty IC)
+        CONTRACTOR: 'ID_ROLI_KONTRAKTOR_VIP',    // Dostęp + kanał #kontrakty-vip
+        GM: 'ID_ROLI_MISTRZ_GRY_OPERATOR'        // Pełne uprawnienia Operatora
+      },
+      COOLDOWN_MINUTES: 30 // Czas blokady (w minutach) po zakończeniu/odrzuceniu zlecenia
+    };
+
+    const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let currentProfile = null;
+    let currentChannel = 'general';
+    let cooldownInterval = null;
+
+    // 1. LOGOWANIE PRZEZ DISCORD (z uprawnieniem do odczytu ról na serwerze)
+    async function loginWithDiscord() {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'discord',
+        options: {
+          scopes: 'identify guilds.members.read',
+          redirectTo: window.location.origin + window.location.pathname
+        }
+      });
+      if (error) alert('Błąd logowania: ' + error.message);
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      window.location.reload();
+    }
+
+    // 2. INICJALIZACJA PO ZAŁADOWANIU STRONY
+    async function init() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+
+      currentUser = session.user;
+      const discordMeta = currentUser.user_metadata;
+      const discordId = discordMeta.provider_id || discordMeta.sub;
+      const discordName = discordMeta.full_name || discordMeta.name || 'Nieznany';
+
+      // Sprawdź role na serwerze Discord jeśli mamy token dostępu
+      let detectedRole = null;
+      if (session.provider_token && CONFIG.DISCORD_GUILD_ID !== 'WKLEJ_ID_SWOJEGO_SERWERA_DISCORD') {
+        try {
+          const res = await fetch(`https://discord.com/api/users/@me/guilds/${CONFIG.DISCORD_GUILD_ID}/member`, {
+            headers: { Authorization: `Bearer ${session.provider_token}` }
+          });
+          if (res.ok) {
+            const member = await res.json();
+            const roles = member.roles || [];
+            if (roles.includes(CONFIG.ROLES.GM)) detectedRole = 'gm';
+            else if (roles.includes(CONFIG.ROLES.CONTRACTOR)) detectedRole = 'contractor';
+            else if (roles.includes(CONFIG.ROLES.RUNNER)) detectedRole = 'runner';
+            else detectedRole = 'none';
+          } else {
+            detectedRole = 'none';
+          }
+        } catch (e) {
+          console.warn('Nie udało się odświeżyć ról z API Discord, używam zapisanych w bazie.');
+        }
+      }
+
+      // Pobierz lub utwórz profil w Supabase
+      let { data: profile } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+
+      if (!profile) {
+        const newProfile = {
+          id: currentUser.id,
+          discord_id: discordId,
+          discord_username: discordName,
+          rp_alias: 'Węzeł_' + Math.floor(100 + Math.random() * 900),
+          role_level: detectedRole || 'none'
+        };
+        const { data } = await sb.from('profiles').insert(newProfile).select().single();
+        profile = data;
+      } else if (detectedRole && profile.role_level !== detectedRole) {
+        const { data } = await sb.from('profiles').update({ role_level: detectedRole }).eq('id', currentUser.id).select().single();
+        profile = data;
+      }
+
+      currentProfile = profile;
+      document.getElementById('login-screen').style.display = 'none';
+
+      // Bramka dostępu IC
+      if (!currentProfile || currentProfile.role_level === 'none') {
+        document.getElementById('denied-screen').style.display = 'flex';
+        return;
+      }
+
+      // Wpuszczenie do systemu
+      document.getElementById('app-view').style.display = 'flex';
+      document.getElementById('alias-input').value = currentProfile.rp_alias;
+      document.getElementById('discord-tag').textContent = `DC: ${currentProfile.discord_username}`;
+      document.getElementById('role-badge').textContent = currentProfile.role_level.toUpperCase();
+
+      // Odblokowanie elementów dla wyższych ról
+      if (currentProfile.role_level === 'contractor' || currentProfile.role_level === 'gm') {
+        document.getElementById('lock-highrisk').textContent = '';
+      } else {
+        document.getElementById('ch-highrisk').classList.add('locked');
+      }
+
+      if (currentProfile.role_level === 'gm') {
+        document.getElementById('gm-panel').style.display = 'block';
+      }
+
+      loadMessages();
+      refreshContractsUI();
+      subscribeRealtime();
+    }
+
+    // 3. KANAŁY I WIADOMOŚCI
+    function switchTab(tab) {
+      document.getElementById('tab-chat').classList.toggle('active', tab === 'chat');
+      document.getElementById('tab-contracts').classList.toggle('active', tab === 'contracts');
+      document.getElementById('chat-container').style.display = tab === 'chat' ? 'flex' : 'none';
+      document.getElementById('contracts-container').style.display = tab === 'contracts' ? 'flex' : 'none';
+      if (tab === 'contracts') {
+        document.getElementById('topbar-title').textContent = '// SYSTEM ZLECEŃ I KONTRAKTÓW';
+        refreshContractsUI();
+      } else {
+        const activeEl = document.querySelector(`.channel-item[data-ch="${currentChannel}"]`);
+        document.getElementById('topbar-title').textContent = activeEl ? activeEl.innerText.trim() : '# czat';
+      }
+    }
+
+    function selectChannel(ch, label) {
+      if (ch === 'high-risk' && currentProfile.role_level === 'runner') {
+        alert('Brak uprawnień Kontraktora VIP do tego kanału.');
+        return;
+      }
+      currentChannel = ch;
+      document.querySelectorAll('.channel-item').forEach(el => el.classList.remove('active'));
+      document.querySelector(`.channel-item[data-ch="${ch}"]`).classList.add('active');
+      document.getElementById('topbar-title').textContent = label;
+      switchTab('chat');
+      loadMessages();
+    }
+
+    async function loadMessages() {
+      const { data } = await sb
+        .from('messages')
+        .select('*')
+        .eq('channel', currentChannel)
+        .order('created_at', { ascending: true })
+        .limit(80);
+
+      const feed = document.getElementById('messages-feed');
+      feed.innerHTML = '';
+      (data || []).forEach(renderMessage);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function renderMessage(m) {
+      if (m.channel !== currentChannel) return;
+      const feed = document.getElementById('messages-feed');
+      const div = document.createElement('div');
+      const isMine = m.sender_discord === currentProfile.discord_username && !m.is_system;
+      div.className = 'msg' + (m.is_system ? ' system' : isMine ? ' mine' : '');
+
+      const time = new Date(m.created_at).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+      const gmTag = currentProfile.role_level === 'gm' && m.sender_discord ? ` (${m.sender_discord})` : '';
+
+      // Proste wykrywanie obrazków z linku (np. screeny z Brick Rigs)
+      let bodyHtml = escapeHtml(m.content);
+      const imgMatch = m.content.match(/(https?:\/\/\S+\.(?:png|jpg|jpeg|gif|webp))/i);
+      if (imgMatch) {
+        bodyHtml += `<br><img src="${imgMatch[1]}" alt="Załącznik" />`;
+      }
+
+      div.innerHTML = `
+        <div class="msg-header">
+          <span>${m.is_system ? '⚠ TRANSMISJA SYSTEMOWA' : escapeHtml(m.sender_alias) + escapeHtml(gmTag)}</span>
+          <span class="msg-time">${time}</span>
+        </div>
+        <div class="msg-body">${bodyHtml}</div>
+      `;
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function sendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('msg-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      await sb.from('messages').insert({
+        channel: currentChannel,
+        sender_alias: currentProfile.rp_alias,
+        sender_discord: currentProfile.discord_username,
+        content: text,
+        is_system: false
+      });
+    }
+
+    async function sendSystemAlert() {
+      if (currentProfile.role_level !== 'gm') return;
+      const input = document.getElementById('sys-alert-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      await sb.from('messages').insert({
+        channel: currentChannel,
+        sender_alias: 'SYSTEM',
+        sender_discord: currentProfile.discord_username,
+        content: text,
+        is_system: true
+      });
+    }
+
+    async function saveAlias() {
+      const val = document.getElementById('alias-input').value.trim();
+      if (!val) return;
+      const { data } = await sb.from('profiles').update({ rp_alias: val }).eq('id', currentUser.id).select().single();
+      currentProfile = data;
+      alert('Zaktualizowano pseudonim sieciowy na: ' + val);
+    }
+
+    // 4. SYSTEM ZLECEŃ, KOLEJKI I COOLDOWNU
+    async function refreshContractsUI() {
+      // Odśwież profil (cooldown)
+      const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+      currentProfile = prof;
+
+      // Pobierz aktywne lub oczekujące kontrakty
+      const { data: contracts } = await sb
+        .from('contracts')
+        .select('*')
+        .in('status', ['queued', 'assigned'])
+        .order('created_at', { ascending: true });
+
+      const allActive = contracts || [];
+      const myContract = allActive.find(c => c.worker_id === currentUser.id);
+      const statusBox = document.getElementById('player-contract-status');
+
+      if (cooldownInterval) clearInterval(cooldownInterval);
+
+      // Sprawdź czy gracz ma aktywny cooldown
+      const now = Date.now();
+      const cdTime = currentProfile.cooldown_until ? new Date(currentProfile.cooldown_until).getTime() : 0;
+
+      if (myContract && myContract.status === 'assigned') {
+        statusBox.innerHTML = `
+          <div style="border-left: 3px solid var(--accent); padding-left: 14px;">
+            <span class="badge">AKTYWNY KONTRAKT</span>
+            <h2 style="margin: 10px 0 6px; font-size:18px;">${escapeHtml(myContract.title)}</h2>
+            <p style="color:var(--text-muted); font-size:14px; margin-bottom:10px;">${escapeHtml(myContract.description)}</p>
+            <p style="font-family:var(--font-mono); color:var(--accent); margin-bottom:16px;">WYNAGRODZENIE: ${escapeHtml(myContract.payout)}</p>
+            <div style="display:flex; gap:10px;">
+              <button class="btn" onclick="finishContract(${myContract.id}, true)">ZGŁOŚ WYKONANIE</button>
+              <button class="btn btn-danger" onclick="finishContract(${myContract.id}, false)">ODRZUĆ ZLECENIE</button>
+            </div>
+          </div>
+        `;
+      } else if (myContract && myContract.status === 'queued') {
+        const queuedList = allActive.filter(c => c.status === 'queued');
+        const pos = queuedList.findIndex(c => c.id === myContract.id) + 1;
+        statusBox.innerHTML = `
+          <p style="margin-bottom:12px;">Status: <span class="badge warn">OCZEKIWANIE W KOLEJCE (POZYCJA #${pos} z ${queuedList.length})</span></p>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Trzymaj terminal otwarty. Gdy Operator przydzieli Ci robotę, pojawi się ona tutaj.</p>
+          <button class="btn btn-outline" onclick="leaveQueue(${myContract.id})">OPUŚĆ KOLEJKĘ</button>
+        `;
+      } else if (cdTime > now) {
+        statusBox.innerHTML = `
+          <p style="margin-bottom:8px;">Status: <span class="badge warn">SCHŁADZANIE TOŻSAMOŚCI (COOLDOWN)</span></p>
+          <p id="cd-timer" style="font-family:var(--font-mono); font-size:20px; color:var(--warning);"></p>
+        `;
+        const updateTimer = () => {
+          const diff = cdTime - Date.now();
+          if (diff <= 0) {
+            clearInterval(cooldownInterval);
+            refreshContractsUI();
+            return;
+          }
+          const mins = Math.floor(diff / 60000);
+          const secs = Math.floor((diff % 60000) / 1000);
+          document.getElementById('cd-timer').textContent = `Dostępne za: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        };
+        updateTimer();
+        cooldownInterval = setInterval(updateTimer, 1000);
+      } else {
+        const queuedCount = allActive.filter(c => c.status === 'queued').length;
+        statusBox.innerHTML = `
+          <p style="font-size:14px; color:var(--text-muted); margin-bottom:14px;">
+            Węzeł gotowy do odbioru zleceń. Osób obecnie w kolejce: <strong>${queuedCount}</strong>.
+          </p>
+          <button class="btn" onclick="joinQueue()">DOŁĄCZ DO KOLEJKI ZLECEŃ</button>
+        `;
+      }
+
+      // Widok kolejki dla Mistrza Gry
+      if (currentProfile.role_level === 'gm') {
+        const gmList = document.getElementById('gm-queue-list');
+        const queued = allActive.filter(c => c.status === 'queued');
+        if (queued.length === 0) {
+          gmList.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">Brak graczy w kolejce.</p>';
+        } else {
+          gmList.innerHTML = queued.map((q, idx) => `
+            <div class="queue-item">
+              <div>
+                <strong>#${idx + 1} ${escapeHtml(q.worker_alias)}</strong>
+                <span style="font-size:12px; color:var(--text-muted); margin-left:8px;">(${new Date(q.created_at).toLocaleTimeString('pl-PL')})</span>
+              </div>
+              <button class="btn" onclick="assignContract(${q.id})">PRZYDZIEL ZLECENIE</button>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    async function joinQueue() {
+      await sb.from('contracts').insert({
+        worker_id: currentUser.id,
+        worker_alias: currentProfile.rp_alias,
+        status: 'queued'
+      });
+      refreshContractsUI();
+    }
+
+    async function leaveQueue(contractId) {
+      await sb.from('contracts').delete().eq('id', contractId);
+      refreshContractsUI();
+    }
+
+    async function assignContract(contractId) {
+      const title = document.getElementById('contract-title').value.trim();
+      const payout = document.getElementById('contract-payout').value.trim();
+      const desc = document.getElementById('contract-desc').value.trim();
+
+      if (!title || !desc) {
+        alert('Wpisz przynajmniej tytuł i opis zlecenia przed przydzieleniem!');
+        return;
+      }
+
+      await sb.from('contracts').update({
+        status: 'assigned',
+        title,
+        payout: payout || 'Do ustalenia',
+        description: desc
+      }).eq('id', contractId);
+
+      document.getElementById('contract-title').value = '';
+      document.getElementById('contract-payout').value = '';
+      document.getElementById('contract-desc').value = '';
+      refreshContractsUI();
+    }
+
+    async function finishContract(contractId, completed) {
+      const cooldownEnd = new Date(Date.now() + CONFIG.COOLDOWN_MINUTES * 60 * 1000).toISOString();
+
+      await sb.from('contracts').update({
+        status: completed ? 'completed' : 'rejected'
+      }).eq('id', contractId);
+
+      await sb.from('profiles').update({
+        cooldown_until: cooldownEnd
+      }).eq('id', currentUser.id);
+
+      refreshContractsUI();
+    }
+
+    // 5. SUBSKRYPCJA REALTIME (ODŚWIEŻANIE NA ŻYWO)
+    function subscribeRealtime() {
+      sb.channel('brrp-live')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+          renderMessage(payload.new);
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'contracts' }, () => {
+          refreshContractsUI();
+        })
+        .subscribe();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    init();
+  </script>
+</body>
+</html>
