@@ -9,17 +9,13 @@
     :root {
       --tg-bg: #0e1621;
       --tg-sidebar: #17212b;
-      --tg-hover: #202b36;
       --tg-active: #2b5278;
       --tg-msg-in: #182533;
       --tg-msg-out: #2b5278;
       --tg-border: #0b1118;
-      --tg-blue: #5288c1;
       --tg-blue-btn: #3390ec;
       --tg-text: #f5f5f5;
       --tg-muted: #7f91a4;
-      --tg-danger: #e53935;
-      --tg-green: #4fae4e;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
@@ -34,70 +30,57 @@
       flex-direction: column;
     }
 
-    /* EKRAN LOGOWANIA / BRAKU DOSTĘPU */
+    /* LOGOWANIE */
     .auth-screen {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--tg-bg);
       padding: 20px;
     }
     .auth-card {
       background: var(--tg-sidebar);
-      padding: 40px 32px;
+      padding: 36px 30px;
       border-radius: 14px;
-      max-width: 400px;
+      max-width: 390px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
     }
     .tg-logo {
-      width: 72px;
-      height: 72px;
+      width: 68px;
+      height: 68px;
       background: linear-gradient(135deg, #37aee2 0%, #1e96c8 100%);
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 0 auto 20px;
-      font-size: 34px;
-      color: white;
+      margin: 0 auto 18px;
+      font-size: 32px;
+      color: #fff;
     }
-    .tg-logo.denied { background: var(--tg-danger); }
-    .auth-card h1 { font-size: 22px; font-weight: 600; margin-bottom: 10px; }
-    .auth-card p { color: var(--tg-muted); font-size: 14px; line-height: 1.5; margin-bottom: 26px; }
+    .auth-card h1 { font-size: 21px; margin-bottom: 10px; }
+    .auth-card p { color: var(--tg-muted); font-size: 14px; line-height: 1.5; margin-bottom: 24px; }
 
     .btn {
       background: var(--tg-blue-btn);
       color: #fff;
       border: none;
-      padding: 12px 18px;
+      padding: 10px 16px;
       font-size: 14px;
       font-weight: 500;
       border-radius: 8px;
       cursor: pointer;
-      transition: 0.15s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
     }
     .btn:hover { filter: brightness(1.08); }
-    .btn-discord { background: #5865F2; width: 100%; font-size: 15px; padding: 13px; }
-    .btn-danger { background: var(--tg-danger); }
-    .btn-green { background: var(--tg-green); }
-    .btn-ghost {
-      background: rgba(255,255,255,0.06);
-      color: var(--tg-text);
-    }
-    .btn-ghost:hover { background: rgba(255,255,255,0.12); }
+    .btn-discord { background: #5865F2; width: 100%; padding: 13px; font-size: 15px; }
+    .btn-ghost { background: rgba(255,255,255,0.07); color: var(--tg-text); }
 
     /* UKŁAD TELEGRAMA */
     #app-view { display: none; height: 100vh; flex-direction: row; }
 
     .sidebar {
-      width: 310px;
+      width: 290px;
       background: var(--tg-sidebar);
       border-right: 1px solid var(--tg-border);
       display: flex;
@@ -105,83 +88,40 @@
       flex-shrink: 0;
     }
     .sidebar-header {
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      padding: 15px 16px;
       border-bottom: 1px solid var(--tg-border);
-    }
-    .sidebar-title {
       font-size: 17px;
       font-weight: 600;
       display: flex;
       align-items: center;
       gap: 10px;
     }
-    .role-pill {
-      font-size: 11px;
-      background: rgba(51, 144, 236, 0.18);
-      color: #64b5f6;
-      padding: 2px 8px;
-      border-radius: 10px;
-      font-weight: 600;
-    }
 
-    .chat-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 6px;
-    }
+    .chat-list { flex: 1; padding: 8px; }
     .chat-row {
       display: flex;
       align-items: center;
       gap: 12px;
       padding: 10px 12px;
       border-radius: 10px;
+      background: var(--tg-active);
       cursor: pointer;
-      margin-bottom: 2px;
-      transition: background 0.12s;
     }
-    .chat-row:hover { background: var(--tg-hover); }
-    .chat-row.active { background: var(--tg-active); }
-    .chat-row.locked { opacity: 0.45; cursor: not-allowed; }
-
     .avatar {
       width: 44px;
       height: 44px;
       border-radius: 50%;
+      background: linear-gradient(135deg, #2b88d8, #1c64a3);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 600;
       font-size: 16px;
-      color: #fff;
       flex-shrink: 0;
     }
-    .av-blue { background: linear-gradient(135deg, #2b88d8, #1c64a3); }
-    .av-purple { background: linear-gradient(135deg, #8e54e9, #4776e6); }
-    .av-orange { background: linear-gradient(135deg, #f2994a, #eb5757); }
-    .av-bot { background: linear-gradient(135deg, #11998e, #38ef7d); }
+    .chat-name { font-size: 14px; font-weight: 600; }
+    .chat-sub { font-size: 12px; color: #d0e4f7; margin-top: 2px; }
 
-    .chat-info { flex: 1; min-width: 0; }
-    .chat-name {
-      font-size: 14px;
-      font-weight: 600;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .chat-sub {
-      font-size: 13px;
-      color: var(--tg-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 2px;
-    }
-    .chat-row.active .chat-sub { color: #d0e4f7; }
-
-    /* PROFIL NA DOLE LEWEGO PASKA */
     .user-footer {
       padding: 12px 14px;
       border-top: 1px solid var(--tg-border);
@@ -194,7 +134,7 @@
       margin-bottom: 5px;
     }
     .nick-box { display: flex; gap: 6px; }
-    input, textarea {
+    input {
       background: #242f3d;
       border: 1px solid transparent;
       color: var(--tg-text);
@@ -202,11 +142,10 @@
       border-radius: 8px;
       font-size: 14px;
       width: 100%;
-      font-family: var(--font-sans);
     }
-    input:focus, textarea:focus { outline: none; border-color: var(--tg-blue-btn); }
+    input:focus { outline: none; border-color: var(--tg-blue-btn); }
 
-    /* GŁÓWNE OKNO ROZMOWY */
+    /* OKNO CZATU */
     .main-chat {
       flex: 1;
       display: flex;
@@ -223,13 +162,10 @@
       border-bottom: 1px solid var(--tg-border);
       display: flex;
       align-items: center;
-      justify-content: space-between;
     }
-    .chat-header-title h2 { font-size: 15px; font-weight: 600; }
-    .chat-header-title span { font-size: 12px; color: var(--tg-muted); }
+    .chat-header h2 { font-size: 15px; font-weight: 600; }
+    .chat-header span { display: block; font-size: 12px; color: var(--tg-muted); }
 
-    /* WIADOMOŚCI */
-    #chat-view { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     .messages-area {
       flex: 1;
       overflow-y: auto;
@@ -251,14 +187,6 @@
       border-radius: 12px 12px 4px 12px;
       align-self: flex-end;
     }
-    .bubble.pinned-alert {
-      align-self: center;
-      background: rgba(51, 144, 236, 0.16);
-      border: 1px solid rgba(51, 144, 236, 0.4);
-      border-radius: 12px;
-      max-width: 85%;
-      text-align: center;
-    }
     .bubble-author {
       font-size: 12px;
       font-weight: 600;
@@ -266,17 +194,8 @@
       margin-bottom: 3px;
     }
     .bubble.mine .bubble-author { display: none; }
-    .bubble-text {
-      font-size: 14px;
-      line-height: 1.4;
-      word-break: break-word;
-    }
-    .bubble-text img {
-      max-width: 100%;
-      border-radius: 8px;
-      margin-top: 6px;
-      display: block;
-    }
+    .bubble-text { font-size: 14px; line-height: 1.4; word-break: break-word; }
+    .bubble-text img { max-width: 100%; border-radius: 8px; margin-top: 6px; display: block; }
     .bubble-meta {
       font-size: 11px;
       color: rgba(255,255,255,0.5);
@@ -306,153 +225,47 @@
       border: none;
       cursor: pointer;
       font-size: 17px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       flex-shrink: 0;
     }
     .send-btn:hover { filter: brightness(1.1); }
 
-    /* WIDOK BOTA OD ZLECEŃ (W STYLU WIADOMOŚCI BOTA TELEGRAM) */
-    #bot-view {
-      display: none;
-      flex: 1;
-      overflow-y: auto;
-      padding: 24px;
-      flex-direction: column;
-      gap: 16px;
+    @media (max-width: 700px) {
+      .sidebar { width: 100%; max-width: none; position: absolute; inset: 0; z-index: 5; display: none; }
     }
-    .bot-msg-card {
-      background: var(--tg-msg-in);
-      border-radius: 12px;
-      padding: 18px 20px;
-      max-width: 640px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
-    }
-    .bot-msg-card h3 {
-      font-size: 15px;
-      color: #64b5f6;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .inline-btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-    .inline-btn {
-      flex: 1;
-      min-width: 160px;
-      background: rgba(51, 144, 236, 0.22);
-      color: #7cc0ff;
-      border: none;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .inline-btn:hover { background: rgba(51, 144, 236, 0.35); }
-    .inline-btn.green { background: rgba(79, 174, 78, 0.22); color: #81c784; }
-    .inline-btn.green:hover { background: rgba(79, 174, 78, 0.35); }
-    .inline-btn.red { background: rgba(229, 57, 53, 0.22); color: #ef9a9a; }
-    .inline-btn.red:hover { background: rgba(229, 57, 53, 0.35); }
-
-    .queue-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      background: rgba(0,0,0,0.2);
-      border-radius: 8px;
-      margin-top: 8px;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
 
-  <!-- EKRAN LOGOWANIA -->
   <div id="login-screen" class="auth-screen">
     <div class="auth-card">
       <div class="tg-logo">✈</div>
       <h1>Telegram</h1>
-      <p>Zaloguj się za pomocą swojego konta Discord, aby połączyć się z prywatną siecią komunikacji.</p>
+      <p>Zaloguj się przez Discord, aby dołączyć do czatu.</p>
       <button class="btn btn-discord" onclick="loginWithDiscord()">Zaloguj przez Discord</button>
     </div>
   </div>
 
-  <!-- EKRAN BRAKU DOSTĘPU -->
-  <div id="denied-screen" class="auth-screen" style="display:none;">
-    <div class="auth-card">
-      <div class="tg-logo denied">✕</div>
-      <h1>Brak dostępu</h1>
-      <p>Twoje konto nie posiada jeszcze zaproszenia do tej sieci. Zdobądź kontakt fabularnie w grze, aby odblokować aplikację.</p>
-      <button class="btn btn-ghost" onclick="logout()">Wyloguj się</button>
-    </div>
-  </div>
-
-  <!-- GŁÓWNE OKNO TELEGRAMA -->
   <div id="app-view">
     <aside class="sidebar">
       <div class="sidebar-header">
-        <div class="sidebar-title">
-          <span style="color:#37aee2;">✈</span> Telegram
-        </div>
-        <span id="role-badge" class="role-pill">Użytkownik</span>
+        <span style="color:#37aee2;">✈</span> Telegram
       </div>
 
       <div class="chat-list">
-        <!-- BOT OD ZLECEŃ -->
-        <div class="chat-row" id="row-bot" onclick="openBotView()">
-          <div class="avatar av-bot">🤖</div>
-          <div class="chat-info">
-            <div class="chat-name">
-              <span>Zlecenia Bot</span>
-              <span style="font-size:11px; color:#64b5f6;">BOT</span>
-            </div>
-            <div class="chat-sub">Kolejka zleceń i aktywne kontrakty</div>
-          </div>
-        </div>
-
-        <!-- KANAŁY CZATU -->
-        <div class="chat-row active" data-ch="general" onclick="selectChannel('general', 'Czat Ogólny', 'Grupa prywatna')">
-          <div class="avatar av-blue">CO</div>
-          <div class="chat-info">
-            <div class="chat-name"><span>Czat Ogólny</span></div>
-            <div class="chat-sub">Rozmowy ogólne, ogłoszenia</div>
-          </div>
-        </div>
-
-        <div class="chat-row" data-ch="black-market" onclick="selectChannel('black-market', 'Giełda i Handel', 'Ogłoszenia kupna / sprzedaży')">
-          <div class="avatar av-orange">GH</div>
-          <div class="chat-info">
-            <div class="chat-name"><span>Giełda i Handel</span></div>
-            <div class="chat-sub">Pojazdy, części, sprzęt</div>
-          </div>
-        </div>
-
-        <div class="chat-row" id="row-highrisk" data-ch="high-risk" onclick="selectChannel('high-risk', 'Kanał VIP', 'Tylko dla zaufanych kontrahentów')">
-          <div class="avatar av-purple">VIP</div>
-          <div class="chat-info">
-            <div class="chat-name">
-              <span>Kanał VIP</span>
-              <span id="lock-highrisk">🔒</span>
-            </div>
-            <div class="chat-sub">Poufne informacje i zlecenia</div>
+        <div class="chat-row">
+          <div class="avatar">BR</div>
+          <div>
+            <div class="chat-name">Czat Główny</div>
+            <div class="chat-sub">Wspólna rozmowa</div>
           </div>
         </div>
       </div>
 
       <div class="user-footer">
-        <label>Twój pseudonim w Telegramie</label>
+        <label>Twój nick na czacie</label>
         <div class="nick-box">
           <input type="text" id="alias-input" placeholder="Wpisz nick..." maxlength="24" />
-          <button class="btn" style="padding: 8px 12px;" onclick="saveAlias()">Zapisz</button>
+          <button class="btn" onclick="saveAlias()">Zapisz</button>
         </div>
         <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
           <span id="discord-tag" style="font-size:12px; color:var(--tg-muted);"></span>
@@ -463,85 +276,37 @@
 
     <main class="main-chat">
       <header class="chat-header">
-        <div class="chat-header-title">
-          <h2 id="header-title">Czat Ogólny</h2>
-          <span id="header-sub">Grupa prywatna</span>
+        <div>
+          <h2>Czat Główny</h2>
+          <span>Wszyscy zalogowani użytkownicy</span>
         </div>
       </header>
 
-      <!-- WIDOK CZATU -->
-      <section id="chat-view">
-        <div class="messages-area" id="messages-feed"></div>
-        <form class="composer" onsubmit="sendMessage(event)">
-          <input type="text" id="msg-input" placeholder="Napisz wiadomość (wklej link do zdjęcia .png/.jpg)..." autocomplete="off" />
-          <button type="submit" class="send-btn" title="Wyślij">➤</button>
-        </form>
-      </section>
+      <div class="messages-area" id="messages-feed"></div>
 
-      <!-- WIDOK BOTA OD ZLECEŃ -->
-      <section id="bot-view">
-        <div class="bot-msg-card">
-          <h3>🤖 Zlecenia Bot</h3>
-          <div id="player-contract-status">Ładowanie informacji...</div>
-        </div>
-
-        <!-- PANEL DLA MISTRZA GRY / OPERATORA -->
-        <div class="bot-msg-card" id="gm-panel" style="display:none; border: 1px solid rgba(51, 144, 236, 0.4);">
-          <h3>🛠 Panel Administratora / Zleceniodawcy</h3>
-          <p style="font-size:13px; color:var(--tg-muted); margin-bottom:12px;">
-            Wpisz szczegóły zlecenia i wybierz gracza z kolejki, któremu bot wyśle wiadomość ze zleceniem.
-          </p>
-
-          <div class="grid-2">
-            <input type="text" id="contract-title" placeholder="Tytuł zlecenia (np. Przewóz towaru)" />
-            <input type="text" id="contract-payout" placeholder="Wynagrodzenie (np. 15 000$)" />
-          </div>
-          <textarea id="contract-desc" rows="2" placeholder="Opis zlecenia, lokalizacja na mapie, wymagania..."></textarea>
-
-          <div style="margin-top:14px;">
-            <strong style="font-size:13px; color:var(--tg-muted);">Osoby oczekujące w kolejce:</strong>
-            <div id="gm-queue-list"></div>
-          </div>
-
-          <hr style="border:0; border-top:1px solid rgba(255,255,255,0.08); margin:16px 0;" />
-          <strong style="font-size:13px; color:var(--tg-muted); display:block; margin-bottom:8px;">Przypięte ogłoszenie na Czat Ogólny:</strong>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="sys-alert-input" placeholder="Treść ważnego ogłoszenia..." />
-            <button class="btn" onclick="sendSystemAlert()">Wyślij</button>
-          </div>
-        </div>
-      </section>
+      <form class="composer" onsubmit="sendMessage(event)">
+        <input type="text" id="msg-input" placeholder="Napisz wiadomość..." autocomplete="off" />
+        <button type="submit" class="send-btn" title="Wyślij">➤</button>
+      </form>
     </main>
   </div>
 
   <script>
-    // =========================================================================
-    // KONFIGURACJA — UZUPEŁNIJ SWOJE DANE Z SUPABASE I DISCORDA
-    // =========================================================================
     const CONFIG = {
       SUPABASE_URL: 'https://pvrjgoicyxjepbcrzvwv.supabase.co',
-      SUPABASE_ANON_KEY: 'WKLEJ_TUTAJ_SWOJ_KLUCZ_ANON_PUBLIC_Z_SUPABASE',
-      DISCORD_GUILD_ID: 'WKLEJ_ID_SWOJEGO_SERWERA_DISCORD',
-      ROLES: {
-        RUNNER: 'ID_ROLI_DOSTEP_PODSTAWOWY',
-        CONTRACTOR: 'ID_ROLI_KONTRAKTOR_VIP',
-        GM: 'ID_ROLI_MISTRZ_GRY_OPERATOR'
-      },
-      COOLDOWN_MINUTES: 30
+      SUPABASE_ANON_KEY: 'sb_publishable_MALm1xEw6UNKVY51hVPsmg_J5Sd2Obo',
+      CHANNEL: 'general'
     };
 
     const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 
     let currentUser = null;
     let currentProfile = null;
-    let currentChannel = 'general';
-    let cooldownInterval = null;
 
     async function loginWithDiscord() {
       const { error } = await sb.auth.signInWithOAuth({
         provider: 'discord',
         options: {
-          scopes: 'identify guilds.members.read',
           redirectTo: window.location.origin + window.location.pathname
         }
       });
@@ -558,110 +323,53 @@
       if (!session) return;
 
       currentUser = session.user;
-      const discordMeta = currentUser.user_metadata;
-      const discordId = discordMeta.provider_id || discordMeta.sub;
-      const discordName = discordMeta.full_name || discordMeta.name || 'Użytkownik';
-
-      let detectedRole = null;
-      if (session.provider_token && CONFIG.DISCORD_GUILD_ID !== 'WKLEJ_ID_SWOJEGO_SERWERA_DISCORD') {
-        try {
-          const res = await fetch(`https://discord.com/api/users/@me/guilds/${CONFIG.DISCORD_GUILD_ID}/member`, {
-            headers: { Authorization: `Bearer ${session.provider_token}` }
-          });
-          if (res.ok) {
-            const member = await res.json();
-            const roles = member.roles || [];
-            if (roles.includes(CONFIG.ROLES.GM)) detectedRole = 'gm';
-            else if (roles.includes(CONFIG.ROLES.CONTRACTOR)) detectedRole = 'contractor';
-            else if (roles.includes(CONFIG.ROLES.RUNNER)) detectedRole = 'runner';
-            else detectedRole = 'none';
-          } else {
-            detectedRole = 'none';
-          }
-        } catch (e) {
-          console.warn('Używam roli zapisanej w bazie.');
-        }
-      }
+      const meta = currentUser.user_metadata || {};
+      const discordId = meta.provider_id || meta.sub || currentUser.id;
+      const discordName = meta.full_name || meta.name || meta.user_name || 'Użytkownik';
 
       let { data: profile } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
 
       if (!profile) {
-        const newProfile = {
+        const { data } = await sb.from('profiles').insert({
           id: currentUser.id,
           discord_id: discordId,
           discord_username: discordName,
           rp_alias: discordName,
-          role_level: detectedRole || 'none'
-        };
-        const { data } = await sb.from('profiles').insert(newProfile).select().single();
-        profile = data;
-      } else if (detectedRole && profile.role_level !== detectedRole) {
-        const { data } = await sb.from('profiles').update({ role_level: detectedRole }).eq('id', currentUser.id).select().single();
+          role_level: 'runner'
+        }).select().single();
         profile = data;
       }
 
-      currentProfile = profile;
+      currentProfile = profile || {
+        id: currentUser.id,
+        discord_username: discordName,
+        rp_alias: discordName
+      };
+
       document.getElementById('login-screen').style.display = 'none';
-
-      if (!currentProfile || currentProfile.role_level === 'none') {
-        document.getElementById('denied-screen').style.display = 'flex';
-        return;
-      }
-
       document.getElementById('app-view').style.display = 'flex';
       document.getElementById('alias-input').value = currentProfile.rp_alias;
       document.getElementById('discord-tag').textContent = `@${currentProfile.discord_username}`;
 
-      const roleNames = { runner: 'Dostęp', contractor: 'VIP', gm: 'Admin' };
-      document.getElementById('role-badge').textContent = roleNames[currentProfile.role_level] || 'Użytkownik';
-
-      if (currentProfile.role_level === 'contractor' || currentProfile.role_level === 'gm') {
-        document.getElementById('lock-highrisk').textContent = '';
-      } else {
-        document.getElementById('row-highrisk').classList.add('locked');
-      }
-
-      if (currentProfile.role_level === 'gm') {
-        document.getElementById('gm-panel').style.display = 'block';
-      }
-
-      loadMessages();
-      refreshContractsUI();
-      subscribeRealtime();
+      await loadMessages();
+      subscribeMessages();
     }
 
-    function openBotView() {
-      document.querySelectorAll('.chat-row').forEach(el => el.classList.remove('active'));
-      document.getElementById('row-bot').classList.add('active');
-      document.getElementById('chat-view').style.display = 'none';
-      document.getElementById('bot-view').style.display = 'flex';
-      document.getElementById('header-title').textContent = 'Zlecenia Bot';
-      document.getElementById('header-sub').textContent = 'bot';
-      refreshContractsUI();
-    }
-
-    function selectChannel(ch, title, sub) {
-      if (ch === 'high-risk' && currentProfile.role_level === 'runner') {
-        alert('Nie masz uprawnień do Kanału VIP.');
-        return;
-      }
-      currentChannel = ch;
-      document.querySelectorAll('.chat-row').forEach(el => el.classList.remove('active'));
-      document.querySelector(`.chat-row[data-ch="${ch}"]`).classList.add('active');
-      document.getElementById('bot-view').style.display = 'none';
-      document.getElementById('chat-view').style.display = 'flex';
-      document.getElementById('header-title').textContent = title;
-      document.getElementById('header-sub').textContent = sub;
-      loadMessages();
+    async function saveAlias() {
+      const val = document.getElementById('alias-input').value.trim();
+      if (!val) return;
+      currentProfile.rp_alias = val;
+      await sb.from('profiles').update({ rp_alias: val }).eq('id', currentUser.id);
+      alert('Zapisano nick: ' + val);
     }
 
     async function loadMessages() {
       const { data } = await sb
         .from('messages')
         .select('*')
-        .eq('channel', currentChannel)
+        .eq('channel', CONFIG.CHANNEL)
         .order('created_at', { ascending: true })
-        .limit(80);
+        .limit(100);
 
       const feed = document.getElementById('messages-feed');
       feed.innerHTML = '';
@@ -670,27 +378,25 @@
     }
 
     function renderMessage(m) {
-      if (m.channel !== currentChannel) return;
+      if (m.channel !== CONFIG.CHANNEL) return;
       const feed = document.getElementById('messages-feed');
       const div = document.createElement('div');
-      const isMine = m.sender_discord === currentProfile.discord_username && !m.is_system;
-      div.className = 'bubble' + (m.is_system ? ' pinned-alert' : isMine ? ' mine' : '');
+      const isMine = currentProfile && m.sender_discord === currentProfile.discord_username;
+      div.className = 'bubble' + (isMine ? ' mine' : '');
 
-      const time = new Date(m.created_at).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
-      const gmTag = currentProfile.role_level === 'gm' && m.sender_discord ? ` (${m.sender_discord})` : '';
+      const time = m.created_at
+        ? new Date(m.created_at).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+        : '';
 
-      let bodyHtml = escapeHtml(m.content);
+      let body = escapeHtml(m.content);
       const imgMatch = m.content.match(/(https?:\/\/\S+\.(?:png|jpg|jpeg|gif|webp))/i);
       if (imgMatch) {
-        bodyHtml += `<img src="${imgMatch[1]}" alt="Zdjęcie" />`;
+        body += `<img src="${imgMatch[1]}" alt="Zdjęcie" />`;
       }
 
       div.innerHTML = `
-        ${m.is_system
-          ? `<div class="bubble-author" style="display:block;">📌 Ogłoszenie</div>`
-          : `<div class="bubble-author">${escapeHtml(m.sender_alias)}${escapeHtml(gmTag)}</div>`
-        }
-        <div class="bubble-text">${bodyHtml}</div>
+        <div class="bubble-author">${escapeHtml(m.sender_alias)}</div>
+        <div class="bubble-text">${body}</div>
         <div class="bubble-meta">${time}</div>
       `;
       feed.appendChild(div);
@@ -701,11 +407,11 @@
       e.preventDefault();
       const input = document.getElementById('msg-input');
       const text = input.value.trim();
-      if (!text) return;
+      if (!text || !currentProfile) return;
       input.value = '';
 
       await sb.from('messages').insert({
-        channel: currentChannel,
+        channel: CONFIG.CHANNEL,
         sender_alias: currentProfile.rp_alias,
         sender_discord: currentProfile.discord_username,
         content: text,
@@ -713,181 +419,10 @@
       });
     }
 
-    async function sendSystemAlert() {
-      if (currentProfile.role_level !== 'gm') return;
-      const input = document.getElementById('sys-alert-input');
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = '';
-
-      await sb.from('messages').insert({
-        channel: 'general',
-        sender_alias: 'Ogłoszenie',
-        sender_discord: currentProfile.discord_username,
-        content: text,
-        is_system: true
-      });
-      alert('Wysłano ogłoszenie na Czat Ogólny!');
-    }
-
-    async function saveAlias() {
-      const val = document.getElementById('alias-input').value.trim();
-      if (!val) return;
-      const { data } = await sb.from('profiles').update({ rp_alias: val }).eq('id', currentUser.id).select().single();
-      currentProfile = data;
-      alert('Zmieniono nick na: ' + val);
-    }
-
-    async function refreshContractsUI() {
-      const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
-      currentProfile = prof;
-
-      const { data: contracts } = await sb
-        .from('contracts')
-        .select('*')
-        .in('status', ['queued', 'assigned'])
-        .order('created_at', { ascending: true });
-
-      const allActive = contracts || [];
-      const myContract = allActive.find(c => c.worker_id === currentUser.id);
-      const statusBox = document.getElementById('player-contract-status');
-
-      if (cooldownInterval) clearInterval(cooldownInterval);
-
-      const now = Date.now();
-      const cdTime = currentProfile.cooldown_until ? new Date(currentProfile.cooldown_until).getTime() : 0;
-
-      if (myContract && myContract.status === 'assigned') {
-        statusBox.innerHTML = `
-          <p style="font-size:14px; color:#81c784; font-weight:600; margin-bottom:8px;">📩 Otrzymałeś nowe zlecenie!</p>
-          <p style="font-size:16px; font-weight:600; margin-bottom:6px;">${escapeHtml(myContract.title)}</p>
-          <p style="font-size:14px; color:var(--tg-text); line-height:1.45; margin-bottom:10px;">${escapeHtml(myContract.description)}</p>
-          <p style="font-size:13px; color:#64b5f6; font-weight:600;">💰 Wynagrodzenie: ${escapeHtml(myContract.payout)}</p>
-          <div class="inline-btn-row">
-            <button class="inline-btn green" onclick="finishContract(${myContract.id}, true)">✅ Zakończ zlecenie</button>
-            <button class="inline-btn red" onclick="finishContract(${myContract.id}, false)">❌ Odrzuć zlecenie</button>
-          </div>
-        `;
-      } else if (myContract && myContract.status === 'queued') {
-        const queuedList = allActive.filter(c => c.status === 'queued');
-        const pos = queuedList.findIndex(c => c.id === myContract.id) + 1;
-        statusBox.innerHTML = `
-          <p style="font-size:14px; line-height:1.5;">
-            ⏳ Jesteś w kolejce po zlecenie.<br>
-            Twoja pozycja: <strong>#${pos}</strong> (wszystkich w kolejce: ${queuedList.length}).
-          </p>
-          <div class="inline-btn-row">
-            <button class="inline-btn red" onclick="leaveQueue(${myContract.id})">Opuść kolejkę</button>
-          </div>
-        `;
-      } else if (cdTime > now) {
-        statusBox.innerHTML = `
-          <p style="font-size:14px; color:var(--tg-muted); margin-bottom:6px;">🕒 Musisz odczekać przed kolejnym zleceniem:</p>
-          <p id="cd-timer" style="font-size:20px; font-weight:600; color:#64b5f6;"></p>
-        `;
-        const updateTimer = () => {
-          const diff = cdTime - Date.now();
-          if (diff <= 0) {
-            clearInterval(cooldownInterval);
-            refreshContractsUI();
-            return;
-          }
-          const mins = Math.floor(diff / 60000);
-          const secs = Math.floor((diff % 60000) / 1000);
-          document.getElementById('cd-timer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-        };
-        updateTimer();
-        cooldownInterval = setInterval(updateTimer, 1000);
-      } else {
-        const queuedCount = allActive.filter(c => c.status === 'queued').length;
-        statusBox.innerHTML = `
-          <p style="font-size:14px; line-height:1.5;">
-            Cześć <strong>${escapeHtml(currentProfile.rp_alias)}</strong>! Kliknij przycisk poniżej, aby ustawić się w kolejce po nowe zlecenie.<br>
-            <span style="color:var(--tg-muted); font-size:13px;">Aktualnie w kolejce: ${queuedCount} os.</span>
-          </p>
-          <div class="inline-btn-row">
-            <button class="inline-btn" onclick="joinQueue()">📋 Dołącz do kolejki</button>
-          </div>
-        `;
-      }
-
-      if (currentProfile.role_level === 'gm') {
-        const gmList = document.getElementById('gm-queue-list');
-        const queued = allActive.filter(c => c.status === 'queued');
-        if (queued.length === 0) {
-          gmList.innerHTML = '<p style="font-size:13px; color:var(--tg-muted); margin-top:6px;">Nikt nie czeka w kolejce.</p>';
-        } else {
-          gmList.innerHTML = queued.map((q, idx) => `
-            <div class="queue-row">
-              <div>
-                <strong>#${idx + 1} ${escapeHtml(q.worker_alias)}</strong>
-                <span style="font-size:12px; color:var(--tg-muted); margin-left:8px;">(${new Date(q.created_at).toLocaleTimeString('pl-PL')})</span>
-              </div>
-              <button class="btn" style="padding:6px 12px; font-size:13px;" onclick="assignContract(${q.id})">Wyślij zlecenie</button>
-            </div>
-          `).join('');
-        }
-      }
-    }
-
-    async function joinQueue() {
-      await sb.from('contracts').insert({
-        worker_id: currentUser.id,
-        worker_alias: currentProfile.rp_alias,
-        status: 'queued'
-      });
-      refreshContractsUI();
-    }
-
-    async function leaveQueue(contractId) {
-      await sb.from('contracts').delete().eq('id', contractId);
-      refreshContractsUI();
-    }
-
-    async function assignContract(contractId) {
-      const title = document.getElementById('contract-title').value.trim();
-      const payout = document.getElementById('contract-payout').value.trim();
-      const desc = document.getElementById('contract-desc').value.trim();
-
-      if (!title || !desc) {
-        alert('Wpisz tytuł oraz opis zlecenia!');
-        return;
-      }
-
-      await sb.from('contracts').update({
-        status: 'assigned',
-        title,
-        payout: payout || 'Do ustalenia',
-        description: desc
-      }).eq('id', contractId);
-
-      document.getElementById('contract-title').value = '';
-      document.getElementById('contract-payout').value = '';
-      document.getElementById('contract-desc').value = '';
-      refreshContractsUI();
-    }
-
-    async function finishContract(contractId, completed) {
-      const cooldownEnd = new Date(Date.now() + CONFIG.COOLDOWN_MINUTES * 60 * 1000).toISOString();
-
-      await sb.from('contracts').update({
-        status: completed ? 'completed' : 'rejected'
-      }).eq('id', contractId);
-
-      await sb.from('profiles').update({
-        cooldown_until: cooldownEnd
-      }).eq('id', currentUser.id);
-
-      refreshContractsUI();
-    }
-
-    function subscribeRealtime() {
-      sb.channel('brrp-live')
+    function subscribeMessages() {
+      sb.channel('tg-single-chat')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
           renderMessage(payload.new);
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'contracts' }, () => {
-          refreshContractsUI();
         })
         .subscribe();
     }
