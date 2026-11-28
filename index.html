@@ -377,22 +377,35 @@
       feed.scrollTop = feed.scrollHeight;
     }
 
-    function renderMessage(m) {
-      if (m.channel !== CONFIG.CHANNEL) return;
-      const feed = document.getElementById('messages-feed');
-      const div = document.createElement('div');
-      const isMine = currentProfile && m.sender_discord === currentProfile.discord_username;
-      div.className = 'bubble' + (isMine ? ' mine' : '');
+function renderMessage(m) {
+  if (m.channel !== CONFIG.CHANNEL) return;
+  if (m.id && document.getElementById('msg-' + m.id)) return;
 
-      const time = m.created_at
-        ? new Date(m.created_at).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
-        : '';
+  const feed = document.getElementById('messages-feed');
+  const div = document.createElement('div');
+  if (m.id) div.id = 'msg-' + m.id;
 
-      let body = escapeHtml(m.content);
-      const imgMatch = m.content.match(/(https?:\/\/\S+\.(?:png|jpg|jpeg|gif|webp))/i);
-      if (imgMatch) {
-        body += `<img src="${imgMatch[1]}" alt="Zdjęcie" />`;
-      }
+  const isMine = currentProfile && m.sender_discord === currentProfile.discord_username;
+  div.className = 'bubble' + (isMine ? ' mine' : '');
+
+  const time = m.created_at
+    ? new Date(m.created_at).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+    : '';
+
+  let body = escapeHtml(m.content);
+  const imgMatch = m.content.match(/(https?:\/\/\S+\.(?:png|jpg|jpeg|gif|webp))/i);
+  if (imgMatch) {
+    body += `<img src="${imgMatch[1]}" alt="Zdjęcie" />`;
+  }
+
+  div.innerHTML = `
+    <div class="bubble-author">${escapeHtml(m.sender_alias)}</div>
+    <div class="bubble-text">${body}</div>
+    <div class="bubble-meta">${time}</div>
+  `;
+  feed.appendChild(div);
+  feed.scrollTop = feed.scrollHeight;
+}
 
       div.innerHTML = `
         <div class="bubble-author">${escapeHtml(m.sender_alias)}</div>
@@ -427,6 +440,8 @@ async function sendMessage(e) {
   // Wyświetl wiadomość od razu, nawet jeśli Realtime jeszcze nie zaskoczył
   if (data) renderMessage(data);
 }
+    
+let realtimeChannel = null;
     
     function subscribeMessages() {
       sb.channel('tg-single-chat')
