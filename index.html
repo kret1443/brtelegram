@@ -302,6 +302,7 @@
 
     let currentUser = null;
     let currentProfile = null;
+    let realtimeChannel = null;
 
     async function loginWithDiscord() {
       const { error } = await sb.auth.signInWithOAuth({
@@ -377,7 +378,7 @@
       feed.scrollTop = feed.scrollHeight;
     }
 
-function renderMessage(m) {
+    function renderMessage(m) {
       if (m.channel !== CONFIG.CHANNEL) return;
       if (m.id && document.getElementById('msg-' + m.id)) return;
 
@@ -430,8 +431,6 @@ function renderMessage(m) {
       input.value = '';
       if (data) renderMessage(data);
     }
-
-    let realtimeChannel = null;
 
     function subscribeMessages() {
       if (realtimeChannel) {
