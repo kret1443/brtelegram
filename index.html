@@ -378,34 +378,25 @@
     }
 
 function renderMessage(m) {
-  if (m.channel !== CONFIG.CHANNEL) return;
-  if (m.id && document.getElementById('msg-' + m.id)) return;
+      if (m.channel !== CONFIG.CHANNEL) return;
+      if (m.id && document.getElementById('msg-' + m.id)) return;
 
-  const feed = document.getElementById('messages-feed');
-  const div = document.createElement('div');
-  if (m.id) div.id = 'msg-' + m.id;
+      const feed = document.getElementById('messages-feed');
+      const div = document.createElement('div');
+      if (m.id) div.id = 'msg-' + m.id;
 
-  const isMine = currentProfile && m.sender_discord === currentProfile.discord_username;
-  div.className = 'bubble' + (isMine ? ' mine' : '');
+      const isMine = currentProfile && m.sender_discord === currentProfile.discord_username;
+      div.className = 'bubble' + (isMine ? ' mine' : '');
 
-  const time = m.created_at
-    ? new Date(m.created_at).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
-    : '';
+      const time = m.created_at
+        ? new Date(m.created_at).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+        : '';
 
-  let body = escapeHtml(m.content);
-  const imgMatch = m.content.match(/(https?:\/\/\S+\.(?:png|jpg|jpeg|gif|webp))/i);
-  if (imgMatch) {
-    body += `<img src="${imgMatch[1]}" alt="Zdjęcie" />`;
-  }
-
-  div.innerHTML = `
-    <div class="bubble-author">${escapeHtml(m.sender_alias)}</div>
-    <div class="bubble-text">${body}</div>
-    <div class="bubble-meta">${time}</div>
-  `;
-  feed.appendChild(div);
-  feed.scrollTop = feed.scrollHeight;
-}
+      let body = escapeHtml(m.content);
+      const imgMatch = m.content.match(/(https?:\/\/\S+\.(?:png|jpg|jpeg|gif|webp))/i);
+      if (imgMatch) {
+        body += `<img src="${imgMatch[1]}" alt="Zdjęcie" />`;
+      }
 
       div.innerHTML = `
         <div class="bubble-author">${escapeHtml(m.sender_alias)}</div>
@@ -416,35 +407,37 @@ function renderMessage(m) {
       feed.scrollTop = feed.scrollHeight;
     }
 
-async function sendMessage(e) {
-  e.preventDefault();
-  const input = document.getElementById('msg-input');
-  const text = input.value.trim();
-  if (!text || !currentProfile) return;
+    async function sendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('msg-input');
+      const text = input.value.trim();
+      if (!text || !currentProfile) return;
 
-  const { data, error } = await sb.from('messages').insert({
-    channel: CONFIG.CHANNEL,
-    sender_alias: currentProfile.rp_alias,
-    sender_discord: currentProfile.discord_username,
-    content: text,
-    is_system: false
-  }).select().single();
+      const { data, error } = await sb.from('messages').insert({
+        channel: CONFIG.CHANNEL,
+        sender_alias: currentProfile.rp_alias,
+        sender_discord: currentProfile.discord_username,
+        content: text,
+        is_system: false
+      }).select().single();
 
-  if (error) {
-    alert('Błąd wysyłania do bazy: ' + error.message);
-    console.error(error);
-    return;
-  }
+      if (error) {
+        alert('Błąd wysyłania do bazy: ' + error.message);
+        console.error(error);
+        return;
+      }
 
-  input.value = '';
-  // Wyświetl wiadomość od razu, nawet jeśli Realtime jeszcze nie zaskoczył
-  if (data) renderMessage(data);
-}
-    
-let realtimeChannel = null;
-    
+      input.value = '';
+      if (data) renderMessage(data);
+    }
+
+    let realtimeChannel = null;
+
     function subscribeMessages() {
-      sb.channel('tg-single-chat')
+      if (realtimeChannel) {
+        sb.removeChannel(realtimeChannel);
+      }
+      realtimeChannel = sb.channel('tg-single-chat')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
           renderMessage(payload.new);
         })
