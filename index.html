@@ -327,28 +327,20 @@
       SUPABASE_URL: 'https://pvrjgoicyxjepbcrzvwv.supabase.co',
       SUPABASE_ANON_KEY: 'sb_publishable_MALm1xEw6UNKVY51hVPsmg_J5Sd2Obo',
       DEFAULT_CHANNEL: 'general',
-      GM_DISCORD_ID: 'TWOJE_DISCORD_ID'
+      GM_DISCORD_USERNAME: 'kreciik_w'
     };
 
     const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 
     let currentUser = null;
     let currentProfile = null;
-    let currentDiscordId = null;
     let activeChannel = CONFIG.DEFAULT_CHANNEL;
     let channels = [];
     let messagesChannel = null;
     let channelsRealtime = null;
 
-    function getDiscordId(user) {
-      const discordIdentity = (user.identities || []).find(i => i.provider === 'discord');
-      return (
-        discordIdentity?.identity_data?.provider_id ||
-        discordIdentity?.identity_data?.sub ||
-        user.user_metadata?.provider_id ||
-        user.user_metadata?.sub ||
-        null
-      );
+    function isGmUser(discordUsername) {
+      return (discordUsername || '').trim().toLowerCase() === CONFIG.GM_DISCORD_USERNAME.trim().toLowerCase();
     }
 
     function makeSlug(name) {
@@ -386,9 +378,6 @@
       if (!session) return;
 
       currentUser = session.user;
-      currentDiscordId = getDiscordId(currentUser);
-      console.log('Wykryte Discord ID:', currentDiscordId);
-
       const meta = currentUser.user_metadata || {};
       const discordName = meta.full_name || meta.name || meta.user_name || 'Użytkownik';
 
@@ -397,7 +386,7 @@
       if (!profile) {
         const { data } = await sb.from('profiles').insert({
           id: currentUser.id,
-          discord_id: currentDiscordId || currentUser.id,
+          discord_id: currentUser.id,
           discord_username: discordName,
           rp_alias: discordName,
           role_level: 'runner'
@@ -416,9 +405,9 @@
       document.getElementById('alias-input').value = currentProfile.rp_alias;
       document.getElementById('discord-tag').textContent = `@${currentProfile.discord_username}`;
 
-      if (currentDiscordId && String(currentDiscordId) === String(CONFIG.GM_DISCORD_ID).trim()) {
-        document.getElementById('gm-panel').style.display = 'block';
-      }
+      document.getElementById('gm-panel').style.display = isGmUser(currentProfile.discord_username)
+        ? 'block'
+        : 'none';
 
       await loadChannels();
       await selectChannel(activeChannel);
@@ -483,7 +472,7 @@
 
     async function createChannel(e) {
       e.preventDefault();
-      if (!currentDiscordId || String(currentDiscordId) !== String(CONFIG.GM_DISCORD_ID).trim()) return;
+      if (!isGmUser(currentProfile?.discord_username)) return;
 
       const nameInput = document.getElementById('new-channel-name');
       const subInput = document.getElementById('new-channel-sub');
@@ -502,7 +491,7 @@
           slug,
           name,
           subtitle,
-          created_by: currentDiscordId
+          created_by: currentProfile.discord_username
         })
         .select()
         .single();
