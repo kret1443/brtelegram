@@ -403,22 +403,31 @@
       feed.scrollTop = feed.scrollHeight;
     }
 
-    async function sendMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById('msg-input');
-      const text = input.value.trim();
-      if (!text || !currentProfile) return;
-      input.value = '';
+async function sendMessage(e) {
+  e.preventDefault();
+  const input = document.getElementById('msg-input');
+  const text = input.value.trim();
+  if (!text || !currentProfile) return;
 
-      await sb.from('messages').insert({
-        channel: CONFIG.CHANNEL,
-        sender_alias: currentProfile.rp_alias,
-        sender_discord: currentProfile.discord_username,
-        content: text,
-        is_system: false
-      });
-    }
+  const { data, error } = await sb.from('messages').insert({
+    channel: CONFIG.CHANNEL,
+    sender_alias: currentProfile.rp_alias,
+    sender_discord: currentProfile.discord_username,
+    content: text,
+    is_system: false
+  }).select().single();
 
+  if (error) {
+    alert('Błąd wysyłania do bazy: ' + error.message);
+    console.error(error);
+    return;
+  }
+
+  input.value = '';
+  // Wyświetl wiadomość od razu, nawet jeśli Realtime jeszcze nie zaskoczył
+  if (data) renderMessage(data);
+}
+    
     function subscribeMessages() {
       sb.channel('tg-single-chat')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
