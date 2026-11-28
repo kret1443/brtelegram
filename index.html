@@ -56,7 +56,6 @@
       align-items: center;
       justify-content: center;
       margin: 0 auto 18px;
-      font-size: 32px;
       color: #fff;
     }
     .auth-card h1 { font-size: 21px; margin-bottom: 10px; }
@@ -80,7 +79,7 @@
     #app-view { display: none; height: 100vh; flex-direction: row; }
 
     .sidebar {
-      width: 290px;
+      width: 295px;
       background: var(--tg-sidebar);
       border-right: 1px solid var(--tg-border);
       display: flex;
@@ -97,30 +96,54 @@
       gap: 10px;
     }
 
-    .chat-list { flex: 1; padding: 8px; }
+    .chat-list { flex: 1; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
     .chat-row {
       display: flex;
       align-items: center;
       gap: 12px;
       padding: 10px 12px;
       border-radius: 10px;
-      background: var(--tg-active);
+      background: transparent;
       cursor: pointer;
+      transition: background 0.15s;
     }
+    .chat-row:hover { background: rgba(255,255,255,0.05); }
+    .chat-row.active { background: var(--tg-active); }
     .avatar {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       background: linear-gradient(135deg, #2b88d8, #1c64a3);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 600;
-      font-size: 16px;
+      font-size: 15px;
       flex-shrink: 0;
     }
     .chat-name { font-size: 14px; font-weight: 600; }
-    .chat-sub { font-size: 12px; color: #d0e4f7; margin-top: 2px; }
+    .chat-sub { font-size: 12px; color: #d0e4f7; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* GM PANEL — TYLKO TWORZENIE KANAŁÓW */
+    .gm-box {
+      display: none;
+      margin: 0 8px 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #131c26;
+      border: 1px solid rgba(51, 144, 236, 0.28);
+    }
+    .gm-box-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #64b5f6;
+      margin-bottom: 8px;
+    }
+    .gm-form { display: flex; flex-direction: column; gap: 6px; }
+    .gm-form input { padding: 8px 10px; font-size: 13px; }
+    .gm-form .btn { padding: 8px 12px; font-size: 13px; width: 100%; }
 
     .user-footer {
       padding: 12px 14px;
@@ -238,7 +261,11 @@
 
   <div id="login-screen" class="auth-screen">
     <div class="auth-card">
-      <div class="tg-logo">✈</div>
+      <div class="tg-logo">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l16.01-6.16c.75-.3 1.4.18 1.15 1.32l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+        </svg>
+      </div>
       <h1>Telegram</h1>
       <p>Zaloguj się przez Discord, aby dołączyć do czatu.</p>
       <button class="btn btn-discord" onclick="loginWithDiscord()">Zaloguj przez Discord</button>
@@ -248,17 +275,21 @@
   <div id="app-view">
     <aside class="sidebar">
       <div class="sidebar-header">
-        <span style="color:#37aee2;">✈</span> Telegram
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="#37aee2" aria-hidden="true">
+          <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l16.01-6.16c.75-.3 1.4.18 1.15 1.32l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+        </svg>
+        Telegram
       </div>
 
-      <div class="chat-list">
-        <div class="chat-row">
-          <div class="avatar">BR</div>
-          <div>
-            <div class="chat-name">Czat Główny</div>
-            <div class="chat-sub">Wspólna rozmowa</div>
-          </div>
-        </div>
+      <div class="chat-list" id="channel-list"></div>
+
+      <div class="gm-box" id="gm-panel">
+        <div class="gm-box-title">GM Panel · Nowy kanał</div>
+        <form class="gm-form" onsubmit="createChannel(event)">
+          <input type="text" id="new-channel-name" placeholder="Nazwa kanału (np. Radio RP)" maxlength="32" required />
+          <input type="text" id="new-channel-sub" placeholder="Opis (opcjonalnie)" maxlength="60" />
+          <button type="submit" class="btn">Utwórz kanał</button>
+        </form>
       </div>
 
       <div class="user-footer">
@@ -277,8 +308,8 @@
     <main class="main-chat">
       <header class="chat-header">
         <div>
-          <h2>Czat Główny</h2>
-          <span>Wszyscy zalogowani użytkownicy</span>
+          <h2 id="active-channel-title">Czat Główny</h2>
+          <span id="active-channel-sub">Wszyscy zalogowani użytkownicy</span>
         </div>
       </header>
 
@@ -295,14 +326,45 @@
     const CONFIG = {
       SUPABASE_URL: 'https://pvrjgoicyxjepbcrzvwv.supabase.co',
       SUPABASE_ANON_KEY: 'sb_publishable_MALm1xEw6UNKVY51hVPsmg_J5Sd2Obo',
-      CHANNEL: 'general'
+      DEFAULT_CHANNEL: 'general',
+      GM_DISCORD_ID: 'TWOJE_DISCORD_ID'
     };
 
     const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 
     let currentUser = null;
     let currentProfile = null;
-    let realtimeChannel = null;
+    let currentDiscordId = null;
+    let activeChannel = CONFIG.DEFAULT_CHANNEL;
+    let channels = [];
+    let messagesChannel = null;
+    let channelsRealtime = null;
+
+    function getDiscordId(user) {
+      const discordIdentity = (user.identities || []).find(i => i.provider === 'discord');
+      return (
+        discordIdentity?.identity_data?.provider_id ||
+        discordIdentity?.identity_data?.sub ||
+        user.user_metadata?.provider_id ||
+        user.user_metadata?.sub ||
+        null
+      );
+    }
+
+    function makeSlug(name) {
+      return name
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 28) || 'kanal-' + Date.now().toString().slice(-4);
+    }
+
+    function getInitials(name) {
+      const clean = (name || 'CH').trim();
+      return clean.slice(0, 2).toUpperCase();
+    }
 
     async function loginWithDiscord() {
       const { error } = await sb.auth.signInWithOAuth({
@@ -324,8 +386,10 @@
       if (!session) return;
 
       currentUser = session.user;
+      currentDiscordId = getDiscordId(currentUser);
+      console.log('Wykryte Discord ID:', currentDiscordId);
+
       const meta = currentUser.user_metadata || {};
-      const discordId = meta.provider_id || meta.sub || currentUser.id;
       const discordName = meta.full_name || meta.name || meta.user_name || 'Użytkownik';
 
       let { data: profile } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
@@ -333,7 +397,7 @@
       if (!profile) {
         const { data } = await sb.from('profiles').insert({
           id: currentUser.id,
-          discord_id: discordId,
+          discord_id: currentDiscordId || currentUser.id,
           discord_username: discordName,
           rp_alias: discordName,
           role_level: 'runner'
@@ -352,8 +416,109 @@
       document.getElementById('alias-input').value = currentProfile.rp_alias;
       document.getElementById('discord-tag').textContent = `@${currentProfile.discord_username}`;
 
+      if (currentDiscordId && String(currentDiscordId) === String(CONFIG.GM_DISCORD_ID).trim()) {
+        document.getElementById('gm-panel').style.display = 'block';
+      }
+
+      await loadChannels();
+      await selectChannel(activeChannel);
+      subscribeRealtime();
+    }
+
+    async function loadChannels() {
+      const { data, error } = await sb
+        .from('channels')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+      if (!error && data && data.length > 0) {
+        channels = data;
+      } else {
+        channels = [{
+          slug: CONFIG.DEFAULT_CHANNEL,
+          name: 'Czat Główny',
+          subtitle: 'Wszyscy zalogowani użytkownicy'
+        }];
+      }
+
+      if (!channels.some(c => c.slug === activeChannel)) {
+        activeChannel = channels[0].slug;
+      }
+
+      renderChannelList();
+    }
+
+    function renderChannelList() {
+      const list = document.getElementById('channel-list');
+      list.innerHTML = '';
+
+      channels.forEach(ch => {
+        const row = document.createElement('div');
+        row.className = 'chat-row' + (ch.slug === activeChannel ? ' active' : '');
+        row.onclick = () => selectChannel(ch.slug);
+        row.innerHTML = `
+          <div class="avatar">${escapeHtml(getInitials(ch.name))}</div>
+          <div style="min-width:0;">
+            <div class="chat-name">${escapeHtml(ch.name)}</div>
+            <div class="chat-sub">${escapeHtml(ch.subtitle || 'Wspólna rozmowa')}</div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    async function selectChannel(slug) {
+      activeChannel = slug;
+      const ch = channels.find(c => c.slug === slug) || {
+        slug,
+        name: slug,
+        subtitle: 'Wspólna rozmowa'
+      };
+
+      document.getElementById('active-channel-title').textContent = ch.name;
+      document.getElementById('active-channel-sub').textContent = ch.subtitle || 'Wspólna rozmowa';
+      renderChannelList();
       await loadMessages();
-      subscribeMessages();
+    }
+
+    async function createChannel(e) {
+      e.preventDefault();
+      if (!currentDiscordId || String(currentDiscordId) !== String(CONFIG.GM_DISCORD_ID).trim()) return;
+
+      const nameInput = document.getElementById('new-channel-name');
+      const subInput = document.getElementById('new-channel-sub');
+      const name = nameInput.value.trim();
+      const subtitle = subInput.value.trim() || 'Wspólna rozmowa';
+      if (!name) return;
+
+      const baseSlug = makeSlug(name);
+      const slug = channels.some(c => c.slug === baseSlug)
+        ? `${baseSlug}-${Math.floor(10 + Math.random() * 89)}`
+        : baseSlug;
+
+      const { data, error } = await sb
+        .from('channels')
+        .insert({
+          slug,
+          name,
+          subtitle,
+          created_by: currentDiscordId
+        })
+        .select()
+        .single();
+
+      if (error) {
+        alert('Błąd tworzenia kanału: ' + error.message);
+        return;
+      }
+
+      nameInput.value = '';
+      subInput.value = '';
+
+      if (data && !channels.some(c => c.slug === data.slug)) {
+        channels.push(data);
+      }
+      await selectChannel(slug);
     }
 
     async function saveAlias() {
@@ -368,7 +533,7 @@
       const { data } = await sb
         .from('messages')
         .select('*')
-        .eq('channel', CONFIG.CHANNEL)
+        .eq('channel', activeChannel)
         .order('created_at', { ascending: true })
         .limit(100);
 
@@ -379,7 +544,7 @@
     }
 
     function renderMessage(m) {
-      if (m.channel !== CONFIG.CHANNEL) return;
+      if (m.channel !== activeChannel) return;
       if (m.id && document.getElementById('msg-' + m.id)) return;
 
       const feed = document.getElementById('messages-feed');
@@ -415,7 +580,7 @@
       if (!text || !currentProfile) return;
 
       const { data, error } = await sb.from('messages').insert({
-        channel: CONFIG.CHANNEL,
+        channel: activeChannel,
         sender_alias: currentProfile.rp_alias,
         sender_discord: currentProfile.discord_username,
         content: text,
@@ -432,13 +597,23 @@
       if (data) renderMessage(data);
     }
 
-    function subscribeMessages() {
-      if (realtimeChannel) {
-        sb.removeChannel(realtimeChannel);
-      }
-      realtimeChannel = sb.channel('tg-single-chat')
+    function subscribeRealtime() {
+      if (messagesChannel) sb.removeChannel(messagesChannel);
+      if (channelsRealtime) sb.removeChannel(channelsRealtime);
+
+      messagesChannel = sb.channel('tg-messages-rt')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
           renderMessage(payload.new);
+        })
+        .subscribe();
+
+      channelsRealtime = sb.channel('tg-channels-rt')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'channels' }, payload => {
+          const ch = payload.new;
+          if (ch && !channels.some(item => item.slug === ch.slug)) {
+            channels.push(ch);
+            renderChannelList();
+          }
         })
         .subscribe();
     }
